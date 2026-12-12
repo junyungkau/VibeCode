@@ -1,5 +1,4 @@
 // api/probe.js — 임시 진단용 (확인 후 삭제)
-export const config = { maxDuration: 60 };
 export default async function handler(req, res) {
   if (req.query.t !== 'oc-probe-1212') return res.status(404).end();
   const apiKey = process.env.NVIDIA_API_KEY;
