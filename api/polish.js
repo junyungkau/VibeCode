@@ -27,11 +27,7 @@ export default async function handler(req, res) {
 학생이 하고 싶은 말: ${raw}`;
 
   try {
-    const r = await fetch('https://integrate.api.nvidia.com/v1/chat/completions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
-      body: JSON.stringify({
-        model: 'openai/gpt-oss-20b',
+    const r = await chat(apiKey, {
         messages: [
           { role: 'system', content: systemPrompt },
           { role: 'user', content: userPrompt }
@@ -39,7 +35,6 @@ export default async function handler(req, res) {
         temperature: 0.6,
         max_tokens: 1500,
         stream: false
-      })
     });
     if (!r.ok) {
       console.error('NVIDIA API error:', r.status, await r.text());
@@ -61,4 +56,21 @@ function extractJson(text) {
   const s = c.indexOf('{'), e = c.lastIndexOf('}');
   if (s === -1 || e === -1) return null;
   try { return JSON.parse(c.slice(s, e + 1)); } catch { return null; }
+}
+
+// 모델은 가끔 단종돼요 (2026-11-18 gpt-oss-20b 종료). 앞 모델이 없어지면 다음 모델로 넘어갑니다.
+const MODELS = ['nvidia/nemotron-3.5-lightning-30b-a3b', 'minimaxai/minimax-m3.1-flash'];
+
+async function chat(apiKey, params) {
+  let r;
+  for (const model of MODELS) {
+    const extra = model.startsWith('nvidia/') ? { chat_template_kwargs: { enable_thinking: false } } : {};
+    r = await fetch('https://integrate.api.nvidia.com/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+      body: JSON.stringify({ model, ...params, ...extra })
+    });
+    if (r.status !== 404 && r.status !== 410) return r;
+  }
+  return r;
 }
