@@ -59,7 +59,8 @@ function extractJson(text) {
 }
 
 // 모델은 가끔 단종돼요 (2026-11-18 gpt-oss-20b 종료). 앞 모델이 없어지면 다음 모델로 넘어갑니다.
-const MODELS = ['nvidia/nemotron-3.5-lightning-30b-a3b', 'minimaxai/minimax-m3.1-flash'];
+// 메일은 말투가 중요해서, 사실을 지어내지 않고 존댓말이 자연스러운 모델을 먼저 씁니다.
+const MODELS = ['thinkingmachines/inkling-2-small', 'minimaxai/minimax-m3.1-flash', 'nvidia/nemotron-3.5-lightning-30b-a3b'];
 
 async function chat(apiKey, params) {
   let r;
